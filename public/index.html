@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>팔로우미 — 종합 마케팅 도매</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: #eef2f7;
+      color: #111827;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      font-size: 13px;
+    }
+    .app-shell { display: flex; min-height: 100vh; width: 100%; }
+    .sidebar {
+      width: 212px;
+      flex-shrink: 0;
+      background: #0b1324;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 100vh;
+      position: sticky;
+      top: 0;
+    }
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 13px;
+      border-radius: 6px;
+      color: #b4c0d3;
+      font-size: 12px;
+      font-weight: 500;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.06); color: #fff; }
+    .nav-btn.active { background: #2563eb; color: #fff; font-weight: 600; }
+    .topbar {
+      height: 50px;
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+    }
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 1180px) { .cat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .cat-tile {
+      height: 78px;
+      border: 1px solid #e5e7eb;
+      border-radius: 7px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 6px 4px;
+    }
+    .cat-tile:hover { border-color: #93c5fd; background: #f8fbff; }
+    .cat-tile.active { border: 1.5px solid #2563eb; background: #eef6ff; }
+    .cat-label { font-size: 10.5px; font-weight: 600; color: #374151; line-height: 1; white-space: nowrap; }
+    .cat-tile.active .cat-label { color: #1d4ed8; font-weight: 700; }
+    .discount-banner {
+      height: 82px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 55%, #0f296b 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .field-input, .field-select {
+      width: 100%;
+      height: 36px;
+      border: 1px solid #dbe2ea;
+      border-radius: 5px;
+      padding: 0 11px;
+      font-size: 12px;
+      color: #1f2937;
+      background: #ffffff;
+      outline: none;
+    }
+    .field-input:focus, .field-select:focus { border-color: #2563eb; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
+    th, td { padding: 9px 12px; border-bottom: 1px solid #eef2f7; }
+    th { background: #f8fafc; color: #64748b; font-weight: 600; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div>
+        <div style="padding:18px 12px 10px; text-align:center;">
+          <div style="display:inline-flex; align-items:center; gap:3px; line-height:1;">
+            <span style="font-size:22px; font-weight:900; font-style:italic; letter-spacing:-0.04em; background:linear-gradient(90deg,#38bdf8 0%,#3b82f6 55%,#60a5fa 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">팔로우미</span>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="margin-top:-3px;">
+              <path d="M5 19L19 5"></path><path d="M10 5h9v9"></path>
+            </svg>
+          </div>
+          <div style="font-size:10px; color:#8b9bb4; margin-top:4px;">종합 마케팅 도매</div>
+        </div>
+
+        <div id="authButtonsRow" style="display:flex; justify-content:center; gap:6px; padding:2px 12px 7px;">
+          <button onclick="openAuthModal('login')" style="background:#dc535b; color:#fff; border:0; border-radius:4px; padding:4px 12px; font-size:11px; font-weight:700; cursor:pointer;">로그인</button>
+          <button onclick="openAuthModal('register')" style="background:#2d394f; color:#e2e8f0; border:1px solid #3c4b66; border-radius:4px; padding:4px 11px; font-size:11px; font-weight:600; cursor:pointer;">회원가입</button>
+        </div>
+
+        <div style="text-align:center; font-size:10.5px; color:#d1dae8; padding-bottom:12px;">
+          잔액: <strong id="sidebarBalance" style="color:#ffffff;">₩ 0</strong>
+          <button id="logoutInlineBtn" onclick="logout()" style="display:none; margin-left:6px; background:none; border:0; color:#94a3b8; text-decoration:underline; font-size:10px; cursor:pointer;">로그아웃</button>
+        </div>
+
+        <nav style="padding:0 10px; display:flex; flex-direction:column; gap:2px;">
+          <button data-tab="order" class="nav-btn active"><span>📝</span><span>주문하기</span></button>
+          <button data-tab="orders" class="nav-btn"><span>📄</span><span>일반주문내역</span></button>
+          <button data-tab="drip" class="nav-btn"><span>⇄</span><span>분할주문내역</span></button>
+          <button data-tab="auto" class="nav-btn"><span>↻</span><span>자동주문내역</span></button>
+          <button data-tab="deposit" class="nav-btn"><span>💳</span><span>충전하기</span></button>
+          <button data-tab="ledger" class="nav-btn"><span>📊</span><span>포인트내역</span></button>
+          <button data-tab="support" class="nav-btn"><span>💬</span><span>1대1문의</span></button>
+          <button data-tab="prices" class="nav-btn"><span>⊞</span><span>전체서비스</span></button>
+          <button data-tab="guide" class="nav-btn"><span>ⓘ</span><span>이용안내</span></button>
+          <button id="adminNavBtn" data-tab="admin" class="nav-btn" style="display:none;"><span>⚙</span><span>관리자설정</span></button>
+        </nav>
+      </div>
+
+      <div style="padding:11px 14px; border-top:1px solid #1b273e; font-size:10px; color:#8b9bb4; display:flex; align-items:center; gap:6px;">
+        <span style="width:6px; height:6px; border-radius:999px; background:#10b981; display:inline-block;"></span>
+        <span id="modeText">API 자동 연동 활성</span>
+      </div>
+    </aside>
+
+    <div style="flex:1; min-width:0; display:flex; flex-direction:column; min-height:100vh;">
+      <header class="topbar">
+        <div style="display:flex; align-items:center; gap:9px; flex-shrink:0;">
+          <span style="font-size:15.5px; font-weight:800; color:#111827;">팔로우미</span>
+          <span style="display:inline-flex; align-items:center; gap:5px; font-size:10px; font-weight:600; color:#15803d; background:#ecfdf5; border:1px solid #bbf7d0; border-radius:999px; padding:2px 8px;">
+            <span style="width:5px; height:5px; border-radius:999px; background:#22c55e;"></span>
+            실시간 API 자동 주문 연동 활성
+          </span>
+        </div>
+
+        <div style="flex:1; max-width:440px;">
+          <input id="searchInput" oninput="filterServices()" type="text"
+            placeholder="원하는 서비스, 채널, 키워드를 검색해보세요..."
+            style="width:100%; height:31px; border:1px solid #e2e8f0; border-radius:5px; padding:0 12px; font-size:11.5px; color:#334155; outline:none;" />
+        </div>
+
+        <div style="display:flex; align-items:center; gap:10px; flex-shrink:0; font-size:11.5px;">
+          <button onclick="switchTab('deposit')" style="background:none; border:0; cursor:pointer; font-size:11.5px; color:#334155;">
+            잔액: <strong id="headerBalance" style="color:#0f172a; font-weight:800;">₩ 0</strong>
+          </button>
+          <button onclick="switchTab('orders')" title="알림" style="background:none; border:0; cursor:pointer; color:#475569; padding:2px;">🔔</button>
+          <button onclick="bootstrap()" title="새로고침" style="background:none; border:0; cursor:pointer; color:#475569; padding:2px;">↻</button>
+          <button onclick="openAuthModal('login')" style="background:none; border:0; cursor:pointer; font-size:11.5px; font-weight:600; color:#1f2937; display:flex; align-items:center; gap:3px;">
+            <span id="userLabel">로그인</span><span style="font-size:10px; color:#64748b;">▾</span>
+          </button>
+        </div>
+      </header>
+
+      <div style="flex:1; padding:14px 18px; display:grid; grid-template-columns:minmax(0,1fr) 264px; gap:14px; align-items:start;">
+        <main style="min-width:0; display:flex; flex-direction:column; gap:14px;">
+          <section id="tab-order" class="tab-panel" style="display:flex; flex-direction:column; gap:14px;">
+            <div class="card" style="padding:16px 18px;">
+              <h2 style="font-size:13.5px; font-weight:700; color:#111827; margin:0 0 12px 0;">카테고리</h2>
+              <div id="categoryGrid" class="cat-grid"></div>
+            </div>
+
+            <div class="card" style="padding:16px 18px;">
+              <div style="margin-bottom:12px;">
+                <h2 style="font-size:13.5px; font-weight:700; color:#111827; margin:0;">주문 접수</h2>
+                <div style="font-size:10.5px; color:#94a3b8; margin-top:2px;">상품을 선택 해 주세요.</div>
+              </div>
+
+              <div style="display:flex; flex-direction:column; gap:11px;">
+                <div>
+                  <label style="display:block; font-size:11px; font-weight:700; color:#374151; margin-bottom:4px;">카테고리</label>
+                  <select id="categorySelect" onchange="onCategorySelectChange()" class="field-select"></select>
+                </div>
+
+                <div>
+                  <label style="display:block; font-size:11px; font-weight:700; color:#374151; margin-bottom:4px;">서비스 선택</label>
+                  <select id="serviceSelect" onchange="onServiceChange()" class="field-select"></select>
+                  <div id="serviceMeta" style="font-size:10.5px; color:#64748b; margin-top:4px;">ⓘ 단가: ₩ 0 / 1,000개당</div>
+                </div>
+
+                <div class="grid-2">
+                  <div>
+                    <label style="display:block; font-size:11px; font-weight:700; color:#374151; margin-bottom:4px;">수량 입력</label>
+                    <input id="orderQty" type="number" value="1000" min="1" oninput="calcTotal()" class="field-input" style="font-weight:600;" />
+                  </div>
+                  <div>
+                    <label style="display:block; font-size:11px; font-weight:700; color:#374151; margin-bottom:4px;">타겟 주소 (링크)</label>
+                    <input id="orderLink" type="url" placeholder="https://instagram.com/아이디 또는 게시물 URL" class="field-input" />
+                  </div>
+                </div>
+
+                <div style="background:#f8fafc; border:1px solid #e5e7eb; border-radius:5px; padding:10px 14px; display:flex; align-items:center; justify-content:space-between;">
+                  <span style="font-size:11.5px; font-weight:700; color:#334155;">총 결제 금액: <strong id="totalPriceBox" style="color:#2563eb; font-size:13px; margin-left:4px;">₩ 0</strong></span>
+                </div>
+
+                <div>
+                  <button onclick="submitOrder()" style="background:#2563eb; color:#fff; border:0; border-radius:5px; padding:8px 16px; font-size:12px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
+                    <span>주문 접수하기</span><span>→</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="tab-orders" class="tab-panel card" style="display:none; padding:18px;">
+            <h2 style="font-size:13.5px; font-weight:700; margin:0 0 12px 0;">일반주문내역</h2>
+            <div style="overflow-x:auto;">
+              <table>
+                <thead><tr><th>주문</th><th>도매ID</th><th>서비스</th><th>수량</th><th>결제</th><th>환불</th><th>상태</th></tr></thead>
+                <tbody id="ordersBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="tab-deposit" class="tab-panel grid-2" style="display:none;">
+            <div class="card" style="padding:18px; display:flex; flex-direction:column; gap:10px;">
+              <h2 style="font-size:13.5px; font-weight:700; margin:0;">충전하기</h2>
+              <input id="depName" type="text" placeholder="입금자명" class="field-input" />
+              <input id="depAmount" type="number" value="50000" min="1000" step="1000" class="field-input" />
+              <button onclick="submitDeposit()" style="background:#2563eb; color:#fff; border:0; border-radius:5px; padding:9px 14px; font-size:12px; font-weight:700; cursor:pointer;">입금 신청</button>
+              <p id="bankInfoText" style="font-size:11px; color:#64748b; margin:0;"></p>
+            </div>
+            <div class="card" style="padding:18px;">
+              <h2 style="font-size:13.5px; font-weight:700; margin:0 0 10px 0;">입금 내역</h2>
+              <table>
+                <thead><tr><th>ID</th><th>입금자</th><th>금액</th><th>상태</th></tr></thead>
+                <tbody id="depositsBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="tab-ledger" class="tab-panel card" style="display:none; padding:18px;">
+            <h2 style="font-size:13.5px; font-weight:700; margin:0 0 12px 0;">포인트내역</h2>
+            <table>
+              <thead><tr><th>구분</th><th>변동</th><th>잔액</th><th>메모</th></tr></thead>
+              <tbody id="ledgerBody"></tbody>
+            </table>
+          </section>
+
+          <section id="tab-prices" class="tab-panel card" style="display:none; padding:18px;">
+            <h2 style="font-size:13.5px; font-weight:700; margin:0 0 12px 0;">전체서비스</h2>
+            <div style="overflow-x:auto;">
+              <table>
+                <thead><tr><th>ID</th><th>카테고리</th><th>서비스</th><th>1,000개당</th><th>최소/최대</th></tr></thead>
+                <tbody id="pricesBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="tab-admin" class="tab-panel" style="display:none; flex-direction:column; gap:12px;">
+            <div id="adminStats" class="grid-4"></div>
+            <div class="card" style="padding:18px; display:flex; flex-direction:column; gap:12px;">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+                <h2 style="font-size:13.5px; font-weight:700; margin:0;">도매처 API 연동 설정</h2>
+                <div style="display:flex; gap:8px;">
+                  <button onclick="adminSyncServices()" style="background:#2563eb; color:#fff; border:0; border-radius:5px; padding:6px 12px; font-size:12px; font-weight:600; cursor:pointer;">상품 연동</button>
+                  <button onclick="adminSyncOrders()" style="background:#0f172a; color:#fff; border:0; border-radius:5px; padding:6px 12px; font-size:12px; font-weight:600; cursor:pointer;">상태 동기화</button>
+                </div>
+              </div>
+              <div class="grid-2" style="font-size:12px;">
+                <select id="cfgMode" class="field-select"><option value="mock">MOCK (테스트)</option><option value="live">LIVE (실제 도매 API)</option></select>
+                <input id="cfgUrl" type="url" placeholder="도매처 v2 API URL" class="field-input" />
+                <input id="cfgKey" type="password" placeholder="새 API KEY (미입력 시 유지)" class="field-input" autocomplete="off" />
+                <input id="cfgMargin" type="number" step="0.05" min="1.0" placeholder="마진 배수 (예: 1.4)" class="field-input" />
+                <input id="cfgRate" type="number" step="1" min="1" placeholder="USD→KRW 환율" class="field-input" />
+                <input id="cfgWebhookSecret" type="password" placeholder="Webhook Secret" class="field-input" autocomplete="off" />
+                <input id="cfgBankInfo" type="text" placeholder="입금 계좌 안내" class="field-input" style="grid-column:span 2;" />
+              </div>
+              <label style="display:inline-flex; align-items:center; gap:6px; font-size:12px;"><input id="cfgReprice" type="checkbox" checked /> 기존 상품 판매가 재계산</label>
+              <div><button onclick="saveAdminSettings()" style="background:#059669; color:#fff; border:0; border-radius:5px; padding:8px 16px; font-size:12px; font-weight:700; cursor:pointer;">설정 저장</button></div>
+            </div>
+            <div class="card" style="padding:16px 18px;">
+              <h3 style="font-size:12px; font-weight:700; margin:0 0 8px 0;">자동화 로그</h3>
+              <div id="adminLogs" style="font-size:11.5px; font-family:monospace; max-height:240px; overflow-y:auto;"></div>
+            </div>
+          </section>
+
+          <section id="tab-info" class="tab-panel card" style="display:none; padding:18px;">
+            <h2 id="infoTitle" style="font-size:13.5px; font-weight:700; margin:0 0 8px 0;">안내</h2>
+            <p id="infoDesc" style="font-size:12px; color:#475569; margin:0;"></p>
+          </section>
+        </main>
+
+        <aside style="display:flex; flex-direction:column; gap:12px; position:sticky; top:64px;">
+          <div class="discount-banner">이달의 할인 안내</div>
+          <div class="card" style="padding:15px 16px;">
+            <h3 style="font-size:13px; font-weight:700; color:#111827; margin:0 0 11px 0;">주문 방법 안내</h3>
+            <div style="display:flex; flex-direction:column; gap:9px; font-size:11px; line-height:1.4;">
+              <div><div style="font-weight:700; color:#1f2937;">Step 1</div><div style="color:#64748b;">주문 서비스의 옵션 선택 안내</div></div>
+              <div><div style="font-weight:700; color:#1f2937;">Step 2</div><div style="color:#64748b;">일반 주문내역 및 서비스 선택 분류</div></div>
+              <div><div style="font-weight:700; color:#1f2937;">Step 3</div><div style="color:#64748b;">주문 내역 확인 후 발주 처리</div></div>
+              <div><div style="font-weight:700; color:#1f2937;">Step 4</div><div style="color:#64748b;">공지, 변경/취소/환불 불가 주의사항</div></div>
+            </div>
+          </div>
+          <div class="card" style="padding:15px 16px;">
+            <h3 style="font-size:13px; font-weight:700; color:#111827; margin:0 0 9px 0;">공지사항</h3>
+            <ul id="noticeList" style="margin:0; padding-left:14px; display:flex; flex-direction:column; gap:5px; font-size:11px; color:#475569;">
+              <li>공지: 주문 취소/환불 불가 주의사항</li>
+              <li>시스템 점검 및 API 업데이트 안내</li>
+              <li>카카오톡 1:1 빠른 문의 (24시간 연중무휴)</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+
+      <footer style="border-top:1px solid #e2e8f0; background:#eef2f7; padding:9px 18px; font-size:10.5px; color:#64748b; display:flex; gap:9px; align-items:center;">
+        <span>이용약관</span><span>|</span><span>개인정보처리방침</span><span>|</span><span>Copyright © 2026 팔로우미. ALL RIGHTS RESERVED.</span>
+      </footer>
+    </div>
+  </div>
+
+  <div id="authModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.5); align-items:center; justify-content:center; z-index:50; padding:16px;">
+    <div style="background:#fff; border:1px solid #e2e8f0; border-radius:8px; width:100%; max-width:320px; padding:20px; display:flex; flex-direction:column; gap:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 id="authTitle" style="font-size:13.5px; font-weight:700; margin:0;">로그인</h3>
+        <button onclick="closeAuthModal()" style="background:none; border:0; font-size:14px; color:#94a3b8; cursor:pointer;">✕</button>
+      </div>
+      <input id="authUser" type="text" placeholder="아이디" class="field-input" autocomplete="username" />
+      <input id="authPass" type="password" placeholder="비밀번호" class="field-input" autocomplete="current-password" />
+      <button onclick="submitAuth()" style="background:#2563eb; color:#fff; border:0; border-radius:5px; padding:9px; font-size:12px; font-weight:700; cursor:pointer;">확인</button>
+      <button onclick="toggleAuthMode()" id="authSwitchBtn" style="background:none; border:0; color:#64748b; font-size:11px; cursor:pointer;">회원가입</button>
+    </div>
+  </div>
+
+  <script>
+    function escapeHtml(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    const CATS = [
+      { key: '순위상승', label: '순위상승', svg: `<svg width="32" height="32" viewBox="0 0 36 36"><circle cx="18" cy="18" r="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/><text x="18" y="22.5" text-anchor="middle" font-size="13" font-weight="900" fill="#d97706">1</text></svg>` },
+      { key: '라이브시청자', label: '라이브시청자', svg: `<svg width="32" height="32" viewBox="0 0 36 36"><circle cx="18" cy="16" r="10.5" fill="none" stroke="#ef4444" stroke-width="2.2"/><rect x="11" y="22.5" width="14" height="7" rx="3.5" fill="#ef4444"/><text x="18" y="28" text-anchor="middle" font-size="5.5" font-weight="800" fill="#fff">LIVE</text></svg>` },
+      { key: '네이버', label: '네이버', svg: `<svg width="30" height="30" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#03c75a"/><path d="M18.8 16.5L12.9 8H8v16h5.2v-8.5L19.1 24H24V8h-5.2v8.5z" fill="#fff"/></svg>` },
+      { key: '스마트플레이스', label: '스마트플레이스', svg: `<svg width="30" height="30" viewBox="0 0 32 32"><path d="M16 3C10.5 3 6 7.4 6 12.8 6 20.1 16 29 16 29s10-8.9 10-16.2C26 7.4 21.5 3 16 3z" fill="#03c75a"/><circle cx="16" cy="13" r="4" fill="#fff"/></svg>` },
+      { key: '스마트스토어', label: '스마트스토어', svg: `<svg width="30" height="30" viewBox="0 0 32 32"><rect x="4" y="6" width="24" height="22" rx="4" fill="#03c75a"/><text x="16" y="22.5" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">N</text></svg>` },
+      { key: '유튜브', label: '유튜브', svg: `<svg width="32" height="23" viewBox="0 0 34 24"><rect width="34" height="24" rx="6" fill="#ff0000"/><path d="M14 7.2l9 4.8-9 4.8V7.2z" fill="#fff"/></svg>` },
+      { key: '텔레그램', label: '텔레그램', svg: `<svg width="30" height="30" viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#29a9eb"/><path d="M23 9.5L8.2 15.2l3.8 1.2 8.8-5.5-7.1 6.4-.3 3.9 2.7-2.2 3.9 2.9z" fill="#fff"/></svg>` },
+      { key: '스레드', label: '쓰레드', svg: `<svg width="30" height="30" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#111111"/><text x="16" y="22.5" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">@</text></svg>` },
+      { key: '틱톡', label: '틱톡', svg: `<svg width="30" height="30" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#000"/><path d="M19.5 8v10.2a3.8 3.8 0 1 1-3-3.7v2.7a1.3 1.3 0 1 0 .8 1.2V8h2.2z" fill="#fff"/></svg>` },
+      { key: '구글', label: '트래픽', svg: `<svg width="30" height="30" viewBox="0 0 32 32"><path d="M16 4l10 11h-6v12h-8V15H6L16 4z" fill="#ef4444"/></svg>` },
+      { key: '인스타그램', label: '인스타그램', svg: `<svg width="30" height="30" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#d62976"/><rect x="7" y="7" width="18" height="18" rx="5" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="16" cy="16" r="4.2" fill="none" stroke="#fff" stroke-width="2.2"/></svg>` },
+      { key: '페이스북', label: '페이스북', svg: `<svg width="30" height="30" viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#1877f2"/><text x="16" y="22" text-anchor="middle" font-size="18" font-weight="900" fill="#fff">f</text></svg>` },
+      { key: '테러하기', label: '테러하기', svg: `<svg width="30" height="30" viewBox="0 0 32 32"><circle cx="16" cy="14" r="9" fill="#111827"/><path d="M8 24l16 4M24 24L8 28" stroke="#111827" stroke-width="2.4"/></svg>` },
+      { key: 'AI', label: 'AI 마케팅', svg: `<svg width="30" height="30" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="#3b82f6"/><text x="16" y="20.5" text-anchor="middle" font-size="11.5" font-weight="900" fill="#fff">AI</text></svg>` },
+      { key: '카카오톡', label: '카카오톡', svg: `<svg width="30" height="30" viewBox="0 0 32 32"><ellipse cx="16" cy="15" rx="13" ry="10.5" fill="#fee500"/><text x="16" y="18" text-anchor="middle" font-size="7.5" font-weight="900" fill="#3c1e1e">TALK</text></svg>` },
+      { key: '디스코드', label: '디스코드', svg: `<svg width="30" height="30" viewBox="0 0 32 32"><rect x="4" y="8" width="24" height="16" rx="7" fill="#5865f2"/><circle cx="12.5" cy="16" r="2" fill="#fff"/><circle cx="19.5" cy="16" r="2" fill="#fff"/></svg>` }
+    ];
+
+    let token = localStorage.getItem('ksmm_token') || '', me = null, services = [], selectedCat = '인스타그램', authMode = 'login';
+    const headers = () => token ? { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` } : { 'Content-Type': 'application/json' };
+
+    function switchTab(tab) {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.querySelectorAll('.tab-panel').forEach(p => { p.style.display = 'none'; });
+      const el = document.getElementById('tab-' + tab);
+      if (el) {
+        el.style.display = (tab === 'deposit') ? 'grid' : (tab === 'order' || tab === 'admin') ? 'flex' : 'block';
+      } else {
+        const map = {
+          drip: ['분할주문내역', '대량 주문을 분할 발주하는 내역입니다.'],
+          auto: ['자동주문내역', '신규 게시물 자동 발주 내역입니다.'],
+          support: ['1대1문의', '카카오톡 1:1 문의 (24시간 연중무휴)'],
+          guide: ['이용안내', '카테고리 선택 → 서비스 선택 → 수량/링크 입력 → 주문 접수하기']
+        };
+        const [t, d] = map[tab] || ['안내', ''];
+        infoTitle.textContent = t;
+        infoDesc.textContent = d;
+        document.getElementById('tab-info').style.display = 'block';
+      }
+      if (tab === 'admin') loadAdmin();
+    }
+    document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+    function openAuthModal(mode = 'login') {
+      authMode = mode;
+      authTitle.textContent = mode === 'login' ? '로그인' : '회원가입';
+      authSwitchBtn.textContent = mode === 'login' ? '회원가입' : '로그인';
+      authModal.style.display = 'flex';
+    }
+    function closeAuthModal() { authModal.style.display = 'none'; }
+    function toggleAuthMode() { openAuthModal(authMode === 'login' ? 'register' : 'login'); }
+    function logout() {
+      token = '';
+      me = null;
+      localStorage.removeItem('ksmm_token');
+      updateAuthUI();
+      switchTab('order');
+    }
+
+    async function submitAuth() {
+      const res = await (await fetch(authMode === 'login' ? '/api/auth/login' : '/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: authUser.value.trim(), password: authPass.value })
+      })).json();
+      if (!res.success) return alert(res.error);
+      token = res.token;
+      localStorage.setItem('ksmm_token', token);
+      authPass.value = '';
+      closeAuthModal();
+      await bootstrap();
+    }
+
+    function updateAuthUI() {
+      const isAdmin = me && me.role === 'admin';
+      authButtonsRow.style.display = me ? 'none' : 'flex';
+      logoutInlineBtn.style.display = me ? 'inline' : 'none';
+      adminNavBtn.style.display = isAdmin ? 'flex' : 'none';
+      userLabel.textContent = me ? me.username : '로그인';
+      const balText = `₩ ${Number(me?.balance || 0).toLocaleString()}`;
+      headerBalance.textContent = balText;
+      sidebarBalance.textContent = balText;
+    }
+
+    function renderCats() {
+      categoryGrid.innerHTML = CATS.map(c =>
+        `<button type="button" onclick="selectCategory('${escapeHtml(c.key)}')" class="cat-tile ${selectedCat === c.key ? 'active' : ''}">${c.svg}<span class="cat-label">${escapeHtml(c.label)}</span></button>`
+      ).join('');
+    }
+    function selectCategory(c) {
+      selectedCat = c;
+      renderCats();
+      if (c !== 'ALL' && [...categorySelect.options].some(o => o.value === c)) categorySelect.value = c;
+      filterServices();
+    }
+    function onCategorySelectChange() {
+      selectedCat = categorySelect.value || 'ALL';
+      renderCats();
+      filterServices();
+    }
+    function filterServices() {
+      const q = searchInput.value.trim().toLowerCase();
+      const cat = selectedCat === 'ALL' ? '' : categorySelect.value;
+      const list = services.filter(s => (!cat || s.category === cat) && (!q || (s.name + s.category).toLowerCase().includes(q)));
+      serviceSelect.innerHTML = list.length
+        ? list.map(s => `<option value="${Number(s.service_id)}">${escapeHtml(s.name)}</option>`).join('')
+        : '<option value="">등록된 상품이 없습니다</option>';
+      onServiceChange();
+    }
+    function onServiceChange() {
+      const svc = services.find(s => Number(s.service_id) === Number(serviceSelect.value));
+      if (!svc) {
+        serviceMeta.textContent = 'ⓘ 단가: ₩ 0 / 1,000개당';
+        totalPriceBox.textContent = '₩ 0';
+        return;
+      }
+      serviceMeta.textContent = `ⓘ 단가: ₩ ${Number(svc.price_krw).toLocaleString()} / 1,000개당 (최소 ${Number(svc.min).toLocaleString()} - 최대 ${Number(svc.max).toLocaleString()})`;
+      calcTotal();
+    }
+    function calcTotal() {
+      const svc = services.find(s => Number(s.service_id) === Number(serviceSelect.value));
+      const qty = Math.max(0, Number(orderQty.value || 0));
+      const total = svc ? Math.ceil((Number(svc.price_krw) / 1000) * qty) : 0;
+      totalPriceBox.textContent = `₩ ${total.toLocaleString()}`;
+    }
+
+    async function submitOrder() {
+      if (!token) return openAuthModal('login');
+      const link = orderLink.value.trim();
+      if (!/^https?:\/\//i.test(link)) return alert('올바른 http:// 또는 https:// 링크를 입력하세요.');
+      const res = await (await fetch('/api/orders', {
+        method: 'POST',
+        headers: headers(),
+        body: JSON.stringify({ service_id: Number(serviceSelect.value), link, quantity: Number(orderQty.value) })
+      })).json();
+      alert(res.success ? `접수 완료 (${res.provider_order_id})` : res.error);
+      await bootstrap();
+    }
+
+    async function submitDeposit() {
+      if (!token) return openAuthModal('login');
+      const res = await (await fetch('/api/deposits', {
+        method: 'POST',
+        headers: headers(),
+        body: JSON.stringify({ depositor_name: depName.value.trim(), amount: Number(depAmount.value) })
+      })).json();
+      alert(res.success ? '입금 신청 완료' : res.error);
+      await loadPrivateData();
+    }
+
+    async function loadPrivateData() {
+      if (!token) { updateAuthUI(); return; }
+      const r = await fetch('/api/me', { headers: headers() });
+      if (!r.ok) { logout(); return; }
+      me = await r.json();
+      updateAuthUI();
+
+      const [orders, deposits, ledger] = await Promise.all([
+        fetch('/api/orders', { headers: headers() }).then(x => x.json()),
+        fetch('/api/deposits', { headers: headers() }).then(x => x.json()),
+        fetch('/api/ledger', { headers: headers() }).then(x => x.json())
+      ]);
+      ordersBody.innerHTML = orders.map(o => `<tr><td>#${Number(o.id)}</td><td>${escapeHtml(o.provider_order_id)}</td><td>${escapeHtml(o.service_name)}</td><td>${Number(o.quantity).toLocaleString()}</td><td>₩${Number(o.charge_krw).toLocaleString()}</td><td>₩${Number(o.refunded_krw).toLocaleString()}</td><td>${escapeHtml(o.status)}</td></tr>`).join('');
+      depositsBody.innerHTML = deposits.map(d => `<tr><td>#${Number(d.id)}</td><td>${escapeHtml(d.depositor_name)}</td><td>₩${Number(d.amount).toLocaleString()}</td><td>${escapeHtml(d.status)}</td></tr>`).join('');
+      ledgerBody.innerHTML = ledger.map(l => `<tr><td>${escapeHtml(l.type)}</td><td>${Number(l.delta_krw) > 0 ? '+' : ''}₩${Number(l.delta_krw).toLocaleString()}</td><td>₩${Number(l.balance_after).toLocaleString()}</td><td>${escapeHtml(l.memo || '')}</td></tr>`).join('');
+    }
+
+    async function loadAdmin() {
+      if (!me || me.role !== 'admin') return;
+      const [cfg, stats, logs] = await Promise.all([
+        fetch('/api/admin/settings', { headers: headers() }).then(x => x.json()),
+        fetch('/api/admin/stats', { headers: headers() }).then(x => x.json()),
+        fetch('/api/admin/logs', { headers: headers() }).then(x => x.json())
+      ]);
+      cfgMode.value = cfg.provider_mode || 'mock';
+      cfgUrl.value = cfg.provider_api_url || '';
+      cfgMargin.value = cfg.margin_multiplier || '1.4';
+      cfgRate.value = cfg.usd_to_krw || '1420';
+      cfgWebhookSecret.value = '';
+      cfgBankInfo.value = cfg.bank_info || '';
+      adminStats.innerHTML = [
+        ['회원', `${Number(stats.users)}명`],
+        ['매출', `₩${Number(stats.revenue).toLocaleString()}`],
+        ['원가/환불', `₩${Number(stats.cost + stats.refunded).toLocaleString()}`],
+        ['순이익', `₩${Number(stats.profit).toLocaleString()}`]
+      ].map(([k, v]) => `<div class="card" style="padding:14px;"><div style="font-size:11px;color:#64748b;">${escapeHtml(k)}</div><div style="font-size:16px;font-weight:800;color:#2563eb;margin-top:4px;">${escapeHtml(v)}</div></div>`).join('');
+      adminLogs.innerHTML = logs.map(l => `<div style="padding:4px 0;border-bottom:1px solid #f1f5f9;">[${escapeHtml(l.level)}] ${escapeHtml(l.message)}</div>`).join('');
+    }
+
+    async function saveAdminSettings() {
+      const payload = {
+        provider_mode: cfgMode.value,
+        provider_api_url: cfgUrl.value.trim(),
+        provider_api_key: cfgKey.value.trim(),
+        margin_multiplier: cfgMargin.value,
+        usd_to_krw: cfgRate.value,
+        bank_info: cfgBankInfo.value.trim(),
+        reprice_existing: cfgReprice.checked
+      };
+      if (cfgWebhookSecret.value.trim()) payload.webhook_secret = cfgWebhookSecret.value.trim();
+      const res = await (await fetch('/api/admin/settings', {
+        method: 'POST', headers: headers(), body: JSON.stringify(payload)
+      })).json();
+      cfgKey.value = '';
+      cfgWebhookSecret.value = '';
+      alert(res.message || res.error);
+      await bootstrap();
+      await loadAdmin();
+    }
+    async function adminSyncServices() {
+      const res = await (await fetch('/api/admin/sync-services', { method: 'POST', headers: headers() })).json();
+      alert(res.message || res.error);
+      await bootstrap();
+      await loadAdmin();
+    }
+    async function adminSyncOrders() {
+      const res = await (await fetch('/api/admin/sync-orders', { method: 'POST', headers: headers() })).json();
+      alert(res.message || res.error);
+      await loadPrivateData();
+      await loadAdmin();
+    }
+
+    async function bootstrap() {
+      try {
+        const pub = await fetch('/api/public-config').then(x => x.json());
+        if (pub.bank_info) bankInfoText.textContent = pub.bank_info;
+        modeText.textContent = pub.provider_mode === 'live' ? 'LIVE 무재고 API 활성' : 'API 자동 연동 활성';
+        if (pub.notice_text) {
+          noticeList.innerHTML = `<li>공지: ${escapeHtml(pub.notice_text)}</li><li>시스템 점검 및 API 업데이트 안내</li><li>카카오톡 1:1 빠른 문의 (24시간 연중무휴)</li>`;
+        }
+        services = await fetch('/api/services').then(x => x.json());
+        const mergedCats = [...new Set([selectedCat, ...services.map(s => s.category), ...CATS.map(c => c.key)])].filter(Boolean);
+        categorySelect.innerHTML = mergedCats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        renderCats();
+        selectCategory(selectedCat);
+        pricesBody.innerHTML = services.map(s => `<tr><td>${Number(s.service_id)}</td><td>${escapeHtml(s.category)}</td><td>${escapeHtml(s.name)}</td><td style="color:#2563eb;font-weight:700;">₩${Number(s.price_krw).toLocaleString()}</td><td>${Number(s.min)}~${Number(s.max)}</td></tr>`).join('');
+        await loadPrivateData();
+      } catch (e) {
+        categorySelect.innerHTML = '<option value="인스타그램">인스타그램</option>';
+        renderCats();
+        filterServices();
+      }
+    }
+    bootstrap();
+  </script>
+</body>
+</html>
